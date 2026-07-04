@@ -1,0 +1,52 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{% if chapter %}Edit Chapter{% else %}New Chapter{% endif %}</h1>
+        <p style="color: var(--text-secondary); margin-top: 0.25rem;">Add details for <b>{{ subject.code }} - {{ subject.name }}</b></p>
+    </div>
+    <a href="{{ url_for('chapter.index', subject_id=subject.id) }}" class="btn btn-secondary">
+        <i class="bx bx-arrow-back"></i>
+        <span>Back to Chapters</span>
+    </a>
+</div>
+
+<div class="glass-panel" style="max-width: 600px;">
+    <form method="POST" action="">
+        {{ form.hidden_tag() }}
+        
+        <div class="form-group">
+            <label class="form-label">{{ form.number.label }}</label>
+            {{ form.number(class="form-control", placeholder="e.g., 1") }}
+            {% for error in form.number.errors %}
+                <span style="color: var(--accent-danger); font-size: 0.8rem;">{{ error }}</span>
+            {% endfor %}
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">{{ form.name.label }}</label>
+            {{ form.name(class="form-control", placeholder="e.g., Introduction to Programming Basics") }}
+            {% for error in form.name.errors %}
+                <span style="color: var(--accent-danger); font-size: 0.8rem;">{{ error }}</span>
+            {% endfor %}
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">{{ form.description.label }}</label>
+            {{ form.description(class="form-control", rows=4, placeholder="Enter a brief summary of the chapter topics...") }}
+            {% for error in form.description.errors %}
+                <span style="color: var(--accent-danger); font-size: 0.8rem;">{{ error }}</span>
+            {% endfor %}
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="bx bx-save"></i>
+                <span>Save Chapter</span>
+            </button>
+            <a href="{{ url_for('chapter.index', subject_id=subject.id) }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

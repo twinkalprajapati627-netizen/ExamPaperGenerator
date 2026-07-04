@@ -1,0 +1,100 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Question Bank</h1>
+        <p style="color: var(--text-secondary); margin-top: 0.25rem;">Question bank repository for <b>{{ subject.code }} - {{ subject.name }}</b></p>
+    </div>
+    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="{{ url_for('subject.index') }}" class="btn btn-secondary">
+            <i class="bx bx-arrow-back"></i>
+            <span>Subjects</span>
+        </a>
+        <a href="{{ url_for('question.export_excel', subject_id=subject.id) }}" class="btn btn-secondary" style="color: var(--accent-secondary); border-color: rgba(16, 185, 129, 0.25);">
+            <i class="bx bxs-file-export"></i>
+            <span>Export Excel</span>
+        </a>
+        <a href="{{ url_for('question.new', subject_id=subject.id) }}" class="btn btn-primary">
+            <i class="bx bx-plus"></i>
+            <span>Add Question</span>
+        </a>
+    </div>
+</div>
+
+<!-- Excel Import Card -->
+<div class="glass-panel" style="margin-bottom: 2rem; padding: 1.5rem; background: linear-gradient(135deg, rgba(30, 41, 59, 0.5) 0%, rgba(99, 102, 241, 0.05) 100%);">
+    <h3 style="font-size: 1.05rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary);">
+        <i class="bx bx-upload" style="color: var(--accent-primary);"></i>
+        <span>Bulk Import Questions from Microsoft Excel</span>
+    </h3>
+    <form action="{{ url_for('question.import_excel', subject_id=subject.id) }}" method="POST" enctype="multipart/form-data" style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+        <div style="flex-grow: 1;">
+            <input type="file" name="excel_file" class="form-control" accept=".xlsx" required style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">
+        </div>
+        <button type="submit" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.55rem 1.25rem;">
+            <span>Upload & Process</span>
+        </button>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">
+            Requirements: Columns must be: <b>Question Text</b>, <b>Marks</b>, <b>Chapter Number</b>, <b>CO Code</b>, <b>Bloom Level</b>, <b>Difficulty</b>.
+        </span>
+    </form>
+</div>
+
+<!-- Question List Card -->
+<div class="glass-panel">
+    {% if questions %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width: 60px;">Ch</th>
+                    <th style="width: 80px;">CO</th>
+                    <th>Question Description</th>
+                    <th style="width: 100px;">Bloom</th>
+                    <th style="width: 100px;">Difficulty</th>
+                    <th style="width: 70px;">Marks</th>
+                    <th style="width: 120px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for q in questions %}
+                <tr>
+                    <td style="font-weight: bold; color: var(--accent-primary);">{{ q.chapter.number }}</td>
+                    <td><span class="badge badge-success">{{ q.co.code }}</span></td>
+                    <td style="font-weight: 500; color: var(--text-primary); line-height: 1.4; max-width: 400px; overflow: hidden; text-overflow: ellipsis;">
+                        {{ q.text }}
+                    </td>
+                    <td><span class="badge badge-primary">{{ q.bloom.level }}</span></td>
+                    <td>
+                        <span class="badge {% if q.difficulty.level == 'Easy' %}badge-success{% elif q.difficulty.level == 'Medium' %}badge-warning{% else %}badge-danger{% endif %}">
+                            {{ q.difficulty.level }}
+                        </span>
+                    </td>
+                    <td style="font-weight: bold; text-align: center;">{{ q.marks }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('question.edit', id=q.id) }}" class="btn btn-secondary btn-icon" style="color: var(--accent-warning);">
+                            <i class="bx bx-edit-alt"></i>
+                        </a>
+                        <form action="{{ url_for('question.delete', id=q.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this question?');" style="display: inline;">
+                            <button type="submit" class="btn btn-secondary btn-icon" style="color: var(--accent-danger);">
+                                <i class="bx bx-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 4rem 2rem; color: var(--text-secondary);">
+        <i class="bx bx-file-blank bx-lg" style="margin-bottom: 1.5rem; opacity: 0.5;"></i>
+        <p style="margin-bottom: 1.5rem;">The question bank for this subject is currently empty.</p>
+        <div style="display: flex; justify-content: center; gap: 1rem;">
+            <a href="{{ url_for('question.new', subject_id=subject.id) }}" class="btn btn-primary">Add Question</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

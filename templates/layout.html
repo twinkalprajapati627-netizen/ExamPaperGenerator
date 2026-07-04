@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if title %}{{ title }} - {% endif %}Question Paper Generator</title>
+    <!-- Core CSS Style -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Boxicons for Modern Vector Icons -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    {% block styles %}{% endblock %}
+</head>
+<body>
+    <div class="app-container">
+        {% if current_user.is_authenticated %}
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="bx bxs-graduation bx-md"></i>
+                <span>PaperGen AI</span>
+            </div>
+            
+            <nav class="nav-links">
+                <li class="nav-item {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
+                    <a href="{{ url_for('dashboard.index') }}">
+                        <i class="bx bxs-dashboard bx-sm"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item {% if request.endpoint == 'paper.chatbot_view' %}active{% endif %}">
+                    <a href="{{ url_for('paper.chatbot_view') }}">
+                        <i class="bx bxs-bot bx-sm"></i>
+                        <span>AI Chatbot</span>
+                    </a>
+                </li>
+                <li class="nav-item {% if request.endpoint in ['subject.index', 'subject.new', 'subject.edit', 'chapter.index', 'chapter.new', 'chapter.edit', 'co.index', 'co.new', 'co.edit'] %}active{% endif %}">
+                    <a href="{{ url_for('subject.index') }}">
+                        <i class="bx bxs-book-open bx-sm"></i>
+                        <span>Subjects & Syllabus</span>
+                    </a>
+                </li>
+                <li class="nav-item {% if request.endpoint in ['question.index', 'question.new', 'question.edit'] %}active{% endif %}">
+                    <a href="{{ url_for('subject.index') }}">
+                        <!-- Handled inside Subject detail or redirect to list -->
+                        <i class="bx bxs-folder-open bx-sm"></i>
+                        <span>Question Banks</span>
+                    </a>
+                </li>
+                <li class="nav-item {% if request.endpoint in ['paper.index', 'paper.new', 'paper.view'] %}active{% endif %}">
+                    <a href="{{ url_for('paper.index') }}">
+                        <i class="bx bxs-file-pdf bx-sm"></i>
+                        <span>Exam Papers</span>
+                    </a>
+                </li>
+                <li class="nav-item {% if request.endpoint == 'reports.index' %}active{% endif %}">
+                    <a href="{{ url_for('reports.index') }}">
+                        <i class="bx bxs-bar-chart-alt-2 bx-sm"></i>
+                        <span>Analytics & COs</span>
+                    </a>
+                </li>
+            </nav>
+            
+            <div class="user-profile">
+                <div class="user-info">
+                    <div class="user-name">{{ current_user.username }}</div>
+                    <div style="font-size: 0.75rem; text-transform: uppercase;">{{ current_user.role }}</div>
+                </div>
+                <a href="{{ url_for('auth.logout') }}" class="logout-btn">
+                    <i class="bx bx-log-out"></i>
+                    <span>Log Out</span>
+                </a>
+            </div>
+        </aside>
+        {% endif %}
+        
+        <!-- Main Content Viewport -->
+        <main class="main-content" style="{% if not current_user.is_authenticated %}margin-left: 0; padding: 0;{% endif %}">
+            
+            {% if current_user.is_authenticated %}
+            <!-- Topbar / Flashed Messages inside logged-in layout -->
+            <div class="flash-container">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="flash-msg flash-{{ category }}">
+                                <span>{{ message }}</span>
+                                <i class="bx bx-x" style="cursor:pointer;" onclick="this.parentElement.remove()"></i>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+            {% endif %}
+            
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

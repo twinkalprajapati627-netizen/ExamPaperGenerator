@@ -1,0 +1,74 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Exam Papers Repository</h1>
+        <p style="color: var(--text-secondary); margin-top: 0.25rem;">Manage and export all generated academic question papers</p>
+    </div>
+    <div style="display: flex; gap: 0.75rem;">
+        <a href="{{ url_for('paper.new') }}" class="btn btn-secondary">
+            <i class="bx bx-cog"></i>
+            <span>Manual Generator</span>
+        </a>
+        <a href="{{ url_for('paper.chatbot_view') }}" class="btn btn-primary">
+            <i class="bx bxs-bot"></i>
+            <span>AI Chatbot Generator</span>
+        </a>
+    </div>
+</div>
+
+<div class="glass-panel">
+    {% if papers %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Subject</th>
+                    <th>Term</th>
+                    <th>Total Marks</th>
+                    <th>Duration</th>
+                    <th>Generated On</th>
+                    <th style="width: 200px;">Exports & Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for paper in papers %}
+                <tr>
+                    <td style="font-weight: 600; color: var(--text-primary);">{{ paper.title }}</td>
+                    <td><span class="badge badge-primary">{{ paper.subject.code }}</span></td>
+                    <td style="font-weight: 500;">{{ paper.term or 'General' }}</td>
+                    <td style="font-weight: bold; color: var(--accent-secondary);">{{ paper.total_marks }} M</td>
+                    <td>{{ paper.duration }} Mins</td>
+                    <td style="font-size: 0.85rem; color: var(--text-secondary);">{{ paper.created_at.strftime('%d-%b-%Y %H:%M') }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('paper.view', id=paper.id) }}" class="btn btn-secondary btn-icon" title="View Paper">
+                            <i class="bx bx-show"></i>
+                        </a>
+                        <a href="{{ url_for('paper.export_pdf', id=paper.id) }}" class="btn btn-secondary btn-icon" style="color: #F87171;" title="Download PDF">
+                            <i class="bx bxs-file-pdf"></i>
+                        </a>
+                        <a href="{{ url_for('paper.export_excel', id=paper.id) }}" class="btn btn-secondary btn-icon" style="color: #34D399;" title="Download Excel">
+                            <i class="bx bxs-file-export"></i>
+                        </a>
+                        <form action="{{ url_for('paper.delete', id=paper.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this generated paper?');" style="display: inline;">
+                            <button type="submit" class="btn btn-secondary btn-icon" style="color: var(--accent-danger);" title="Delete Paper">
+                                <i class="bx bx-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 4rem 2rem; color: var(--text-secondary);">
+        <i class="bx bx-file bx-lg" style="margin-bottom: 1.5rem; opacity: 0.5;"></i>
+        <p style="margin-bottom: 1.5rem;">No exam papers have been generated yet.</p>
+        <a href="{{ url_for('paper.chatbot_view') }}" class="btn btn-primary">Start Chatbot Generator</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

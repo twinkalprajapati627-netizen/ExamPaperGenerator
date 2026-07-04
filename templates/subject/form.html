@@ -1,0 +1,52 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{% if subject %}Edit Subject{% else %}New Subject{% endif %}</h1>
+        <p style="color: var(--text-secondary); margin-top: 0.25rem;">Define code, name and teaching department</p>
+    </div>
+    <a href="{{ url_for('subject.index') }}" class="btn btn-secondary">
+        <i class="bx bx-arrow-back"></i>
+        <span>Back to List</span>
+    </a>
+</div>
+
+<div class="glass-panel" style="max-width: 600px;">
+    <form method="POST" action="">
+        {{ form.hidden_tag() }}
+        
+        <div class="form-group">
+            <label class="form-label">{{ form.code.label }}</label>
+            {{ form.code(class="form-control", placeholder="e.g., CS101") }}
+            {% for error in form.code.errors %}
+                <span style="color: var(--accent-danger); font-size: 0.8rem;">{{ error }}</span>
+            {% endfor %}
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">{{ form.name.label }}</label>
+            {{ form.name(class="form-control", placeholder="e.g., Object Oriented Programming") }}
+            {% for error in form.name.errors %}
+                <span style="color: var(--accent-danger); font-size: 0.8rem;">{{ error }}</span>
+            {% endfor %}
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">{{ form.department.label }}</label>
+            {{ form.department(class="form-control", placeholder="e.g., Computer Science & Engineering") }}
+            {% for error in form.department.errors %}
+                <span style="color: var(--accent-danger); font-size: 0.8rem;">{{ error }}</span>
+            {% endfor %}
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="bx bx-save"></i>
+                <span>Save Subject</span>
+            </button>
+            <a href="{{ url_for('subject.index') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environments
+.env
+.venv
+venv/
+ENV/
+
+# Database
+database/question_paper.db
+instance/
+
+# Logs & Debug
+logs/
+*.log
+
+# Project Exports
+exports/pdf/
+exports/excel/
+exports/word/

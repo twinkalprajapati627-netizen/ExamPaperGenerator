@@ -1,0 +1,80 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{% if question %}Edit Question{% else %}New Question{% endif %}</h1>
+        <p style="color: var(--text-secondary); margin-top: 0.25rem;">Define parameters and text for <b>{{ subject.code }} - {{ subject.name }}</b></p>
+    </div>
+    <a href="{{ url_for('question.index', subject_id=subject.id) }}" class="btn btn-secondary">
+        <i class="bx bx-arrow-back"></i>
+        <span>Back to Bank</span>
+    </a>
+</div>
+
+<div class="glass-panel" style="max-width: 700px;">
+    <form method="POST" action="">
+        {{ form.hidden_tag() }}
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div class="form-group">
+                <label class="form-label">{{ form.chapter_id.label }}</label>
+                {{ form.chapter_id(class="form-control") }}
+                {% for error in form.chapter_id.errors %}
+                    <span style="color: var(--accent-danger); font-size: 0.8rem;">{{ error }}</span>
+                {% endfor %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">{{ form.co_id.label }}</label>
+                {{ form.co_id(class="form-control") }}
+                {% for error in form.co_id.errors %}
+                    <span style="color: var(--accent-danger); font-size: 0.8rem;">{{ error }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem;">
+            <div class="form-group">
+                <label class="form-label">{{ form.bloom_id.label }}</label>
+                {{ form.bloom_id(class="form-control") }}
+                {% for error in form.bloom_id.errors %}
+                    <span style="color: var(--accent-danger); font-size: 0.8rem;">{{ error }}</span>
+                {% endfor %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">{{ form.difficulty_id.label }}</label>
+                {{ form.difficulty_id(class="form-control") }}
+                {% for error in form.difficulty_id.errors %}
+                    <span style="color: var(--accent-danger); font-size: 0.8rem;">{{ error }}</span>
+                {% endfor %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">{{ form.marks.label }}</label>
+                {{ form.marks(class="form-control", placeholder="e.g., 2, 5, 10") }}
+                {% for error in form.marks.errors %}
+                    <span style="color: var(--accent-danger); font-size: 0.8rem;">{{ error }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">{{ form.text.label }}</label>
+            {{ form.text(class="form-control", rows=6, placeholder="Type the question content here...") }}
+            {% for error in form.text.errors %}
+                <span style="color: var(--accent-danger); font-size: 0.8rem;">{{ error }}</span>
+            {% endfor %}
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="bx bx-save"></i>
+                <span>Save Question</span>
+            </button>
+            <a href="{{ url_for('question.index', subject_id=subject.id) }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

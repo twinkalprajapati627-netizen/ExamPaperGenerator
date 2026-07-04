@@ -1,0 +1,73 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Syllabus Subjects</h1>
+        <p style="color: var(--text-secondary); margin-top: 0.25rem;">Define subjects, chapters, course outcomes and questions</p>
+    </div>
+    <a href="{{ url_for('subject.new') }}" class="btn btn-primary">
+        <i class="bx bx-plus"></i>
+        <span>Add Subject</span>
+    </a>
+</div>
+
+<div class="glass-panel">
+    {% if subjects %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Subject Name</th>
+                    <th>Department</th>
+                    <th>Manage Syllabus</th>
+                    <th>Question Bank</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in subjects %}
+                <tr>
+                    <td><span class="badge badge-primary">{{ sub.code }}</span></td>
+                    <td style="font-weight: 600; color: var(--text-primary);">{{ sub.name }}</td>
+                    <td>{{ sub.department }}</td>
+                    <td>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <a href="{{ url_for('chapter.index', subject_id=sub.id) }}" class="btn btn-secondary btn-icon" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;" title="Manage Chapters">
+                                <i class="bx bx-list-ol" style="margin-right: 0.25rem;"></i> Chapters ({{ sub.chapters.count() }})
+                            </a>
+                            <a href="{{ url_for('co.index', subject_id=sub.id) }}" class="btn btn-secondary btn-icon" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;" title="Manage Course Outcomes">
+                                <i class="bx bx-target-lock" style="margin-right: 0.25rem;"></i> COs ({{ sub.course_outcomes.count() }})
+                            </a>
+                        </div>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('question.index', subject_id=sub.id) }}" class="btn btn-secondary btn-icon" style="font-size: 0.8rem; padding: 0.4rem 0.8rem; color: var(--accent-secondary);" title="Questions Bank">
+                            <i class="bx bx-folder" style="margin-right: 0.25rem;"></i> Bank ({{ sub.questions.count() }})
+                        </a>
+                    </td>
+                    <td class="actions">
+                        <a href="{{ url_for('subject.edit', id=sub.id) }}" class="btn btn-secondary btn-icon" style="color: var(--accent-warning);">
+                            <i class="bx bx-edit-alt"></i>
+                        </a>
+                        <form action="{{ url_for('subject.delete', id=sub.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this subject? All chapters, COs, questions, and generated papers will be permanently deleted.');" style="display: inline;">
+                            <button type="submit" class="btn btn-secondary btn-icon" style="color: var(--accent-danger);">
+                                <i class="bx bx-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 4rem 2rem; color: var(--text-secondary);">
+        <i class="bx bx-book bx-lg" style="margin-bottom: 1.5rem; opacity: 0.5;"></i>
+        <p style="margin-bottom: 1.5rem;">No subjects defined yet. Add your first subject to start building the syllabus.</p>
+        <a href="{{ url_for('subject.new') }}" class="btn btn-primary">Add Subject</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

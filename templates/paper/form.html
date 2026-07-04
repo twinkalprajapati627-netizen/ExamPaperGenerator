@@ -1,0 +1,158 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Manual Paper Generator</h1>
+        <p style="color: var(--text-secondary); margin-top: 0.25rem;">Specify parameters to compile a question paper from question bank</p>
+    </div>
+    <a href="{{ url_for('paper.index') }}" class="btn btn-secondary">
+        <i class="bx bx-arrow-back"></i>
+        <span>Back to List</span>
+    </a>
+</div>
+
+<div class="glass-panel" style="max-width: 800px;">
+    <form method="POST" action="">
+        {{ form.hidden_tag() }}
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div class="form-group">
+                <label class="form-label">{{ form.subject_id.label }}</label>
+                {{ form.subject_id(class="form-control", id="subject-select") }}
+                {% for error in form.subject_id.errors %}
+                    <span style="color: var(--accent-danger); font-size: 0.8rem;">{{ error }}</span>
+                {% endfor %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">{{ form.title.label }}</label>
+                {{ form.title(class="form-control", placeholder="e.g., CSE101 Mid Semester Exam") }}
+                {% for error in form.title.errors %}
+                    <span style="color: var(--accent-danger); font-size: 0.8rem;">{{ error }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem;">
+            <div class="form-group">
+                <label class="form-label">{{ form.term.label }}</label>
+                {{ form.term(class="form-control", placeholder="e.g., Mid Term 1") }}
+                {% for error in form.term.errors %}
+                    <span style="color: var(--accent-danger); font-size: 0.8rem;">{{ error }}</span>
+                {% endfor %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">{{ form.duration.label }}</label>
+                {{ form.duration(class="form-control", placeholder="e.g., 90") }}
+                {% for error in form.duration.errors %}
+                    <span style="color: var(--accent-danger); font-size: 0.8rem;">{{ error }}</span>
+                {% endfor %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">{{ form.total_marks.label }}</label>
+                {{ form.total_marks(class="form-control", placeholder="e.g., 50") }}
+                {% for error in form.total_marks.errors %}
+                    <span style="color: var(--accent-danger); font-size: 0.8rem;">{{ error }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem;">
+            <div class="form-group">
+                <label class="form-label">{{ form.chapters.label }}</label>
+                <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Hold Ctrl (Cmd) to select multiple</div>
+                {{ form.chapters(class="form-control", id="chapters-select", style="height: 120px;") }}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">{{ form.course_outcomes.label }}</label>
+                <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Hold Ctrl (Cmd) to select multiple</div>
+                {{ form.course_outcomes(class="form-control", id="cos-select", style="height: 120px;") }}
+            </div>
+        </div>
+        
+        <h3 style="font-size: 1rem; margin-top: 1.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">
+            Difficulty Distribution (Must sum to 100%)
+        </h3>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem;">
+            <div class="form-group">
+                <label class="form-label">{{ form.easy_percent.label }}</label>
+                {{ form.easy_percent(class="form-control", type="number") }}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">{{ form.medium_percent.label }}</label>
+                {{ form.medium_percent(class="form-control", type="number") }}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">{{ form.hard_percent.label }}</label>
+                {{ form.hard_percent(class="form-control", type="number") }}
+            </div>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="bx bx-cog"></i>
+                <span>Generate Paper</span>
+            </button>
+            <a href="{{ url_for('paper.index') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const subjectSelect = document.getElementById("subject-select");
+    const chaptersSelect = document.getElementById("chapters-select");
+    const cosSelect = document.getElementById("cos-select");
+    
+    function loadSubjectDetails(subjectId) {
+        if (!subjectId) return;
+        
+        fetch(`/api/subjects/${subjectId}/details`)
+            .then(res => res.json())
+            .then(data => {
+                // Clear existing
+                chaptersSelect.innerHTML = "";
+                cosSelect.innerHTML = "";
+                
+                // Populate chapters
+                data.chapters.forEach(ch => {
+                    const opt = document.createElement("option");
+                    opt.value = ch.id;
+                    opt.textContent = `Chapter ${ch.number}: ${ch.name}`;
+                    opt.selected = true; // Select by default
+                    chaptersSelect.appendChild(opt);
+                });
+                
+                // Populate COs
+                data.cos.forEach(co => {
+                    const opt = document.createElement("option");
+                    opt.value = co.id;
+                    opt.textContent = `${co.code}: ${co.description.substring(0, 50)}...`;
+                    opt.selected = true; // Select by default
+                    cosSelect.appendChild(opt);
+                });
+            })
+            .catch(err => console.error("Error loading subject details:", err));
+    }
+    
+    // Listen for changes
+    subjectSelect.addEventListener("change", function() {
+        loadSubjectDetails(this.value);
+    });
+    
+    // Initial load
+    if (subjectSelect.value) {
+        loadSubjectDetails(subjectSelect.value);
+    }
+});
+</script>
+{% endblock %}
